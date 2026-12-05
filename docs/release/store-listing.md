@@ -152,6 +152,26 @@ NeNe Clock は、Windows 用の静かなデスクトップ時計です。窓そ�
 | `docs/images/store/store-3-colours-ja.png` | `文字色と背景色を選べます。` |
 | `docs/images/store/store-4-settings-ja.png` | `設定は変えたその場で反映されます。` |
 
+## このバージョンの新機能（1.0.1・Submission 2）
+
+Partner Center の「このバージョンの新機能」（What's new in this version）に貼る。言語ごとに 1 つ。どの段落も 1 行。
+
+日本語（ja-JP）:
+
+設定画面をキーボードだけで操作できるようになりました（Tab で移動、Space / Enter で切り替え、矢印キーで大きさや余白を調整、ESC で閉じる）。設定画面は見出しをつかんで動かせます。
+
+大きさ・余白・色をドラッグで調整している間は表示だけが追従し、指を離したときに 1 回だけ保存するようにしました。
+
+「常に最前面」で長時間起動していると、タスクバーのアイコンが光ることがある問題を直しました。
+
+英語（en-US）:
+
+The settings window can now be used with the keyboard alone: Tab to move, Space or Enter to switch, arrow keys to adjust size and padding, and Esc to close. You can also move it by dragging its header.
+
+While you drag the size, padding or colour, the clock follows along and the setting is saved once, when you let go.
+
+Fixed the taskbar icon sometimes flashing when the clock had been left running for a long time with "Always on top" turned on.
+
 ## スクリーンショット（2026-10-04 に作成）
 
 Store は 1 枚以上を求め、4 枚以上・1366×768 以上の PNG を推奨する。Clock の窓は小さいので、
