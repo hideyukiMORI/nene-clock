@@ -60,6 +60,7 @@ public final class SettingsFormPanel {
     private final TypefaceFontLoader typefaces;
 
     private SettingsIntentSink sink = requested -> {};
+    private Consumer<UserSettings> tentative = settings -> {};
     private Consumer<SettingsDestination> navigate = destination -> {};
     private UserSettings shown = UserSettings.defaults();
     private @Nullable UiTheme theme;
@@ -91,6 +92,11 @@ public final class SettingsFormPanel {
     /** 意図の宛先を 1 度だけ結ぶ。合成ルートが呼ぶ。 */
     public void onSettingsRequested(SettingsIntentSink requested) {
         this.sink = Objects.requireNonNull(requested, "requested");
+    }
+
+    /** 帯を掴んでいる間の設定の宛先を 1 度だけ結ぶ。映すだけで、保存しない（ADR 0024）。 */
+    public void onSettingsPreviewed(Consumer<UserSettings> previewed) {
+        this.tentative = Objects.requireNonNull(previewed, "previewed");
     }
 
     /** 別の画面へ進みたいことの宛先を 1 度だけ結ぶ。 */
@@ -204,8 +210,11 @@ public final class SettingsFormPanel {
                 shown.dateVisibility() == DateVisibility.SHOWN ? DateVisibility.HIDDEN : DateVisibility.SHOWN)));
         topmost.onToggled(() -> submit(shown.withWindowTopmost(
                 shown.windowTopmost() == WindowTopmost.ENABLED ? WindowTopmost.DISABLED : WindowTopmost.ENABLED)));
-        size.onMoved(points -> submit(sizedBy(points)));
-        padding.onMoved(pixels -> submit(paddedBy(pixels)));
+        // 掴んでいる間は映すだけ。離したときの値は、映している値と同じでも必ず送る（ADR 0024）。
+        size.onMoved(points -> tentative.accept(sizedBy(points)));
+        size.onSettled(points -> sink.submit(sizedBy(points)));
+        padding.onMoved(pixels -> tentative.accept(paddedBy(pixels)));
+        padding.onSettled(pixels -> sink.submit(paddedBy(pixels)));
         typeface.onPressed(() -> navigate.accept(SettingsDestination.TYPEFACE));
         fontColour.onPressed(() -> navigate.accept(SettingsDestination.FONT_COLOUR));
         background.onPressed(() -> navigate.accept(SettingsDestination.BACKGROUND_COLOUR));

@@ -8,11 +8,13 @@ import io.github.hideyukimori.neneclock.application.SettingsHandler;
 import io.github.hideyukimori.neneclock.application.SettingsSaveOutcome;
 import io.github.hideyukimori.neneclock.application.SettingsStorePort;
 import io.github.hideyukimori.neneclock.application.TypefaceBinaryPort;
+import io.github.hideyukimori.neneclock.domain.UserSettings;
 import io.github.hideyukimori.neneclock.ui.swing.ClockScreen;
 import io.github.hideyukimori.neneclock.ui.swing.ClockTicker;
 import io.github.hideyukimori.neneclock.ui.swing.TypefaceFontLoader;
 import java.awt.HeadlessException;
 import java.lang.reflect.InvocationTargetException;
+import java.util.function.Consumer;
 import javax.swing.SwingUtilities;
 
 /**
@@ -64,23 +66,23 @@ public final class NeNeClockApplication {
                 () -> screen.renderFace(clockFace.currentFace(settings.current())), clockFace::untilNextSecond);
         // 窓の大きさは「いまの設定で起こりうる最も大きい面」から決まる（ADR 0017）。
         // 設定が変わるたびに測り直すので、その 2 つを同じところで取り出す。
-        Runnable renderWholeScreen = () -> screen.renderSettings(
-                settings.current(),
-                clockFace.currentFace(settings.current()),
-                clockFace.widestFace(settings.current()));
+        Consumer<UserSettings> renderWholeScreen =
+                shown -> screen.renderSettings(shown, clockFace.currentFace(shown), clockFace.widestFace(shown));
 
         screen.onSettingsRequested(requested -> {
             SettingsSaveOutcome outcome = settings.apply(requested);
-            renderWholeScreen.run();
+            renderWholeScreen.accept(settings.current());
             screen.renderSaveOutcome(outcome);
         });
+        // 掴んで動かしている間は映すだけ。保存も現在の設定の差し替えもしない（ADR 0024 / ADR 0004）。
+        screen.onSettingsPreviewed(renderWholeScreen);
         // 常駐スレッドを残さないのは合成ルートの責務である（FR-030 / ADR 0005）。
         screen.onQuitRequested(() -> {
             ticker.stop();
             screen.close();
         });
 
-        renderWholeScreen.run();
+        renderWholeScreen.accept(settings.current());
         // 読めなかった設定を黙って既定値にしない。設定画面のフッターで伝える（ARC-009・ADR 0023）。
         screen.renderLoadOutcome(settings.restoration());
         ticker.start();
