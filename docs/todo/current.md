@@ -3,6 +3,15 @@
 > タスク状態の正本は GitHub Issue。このファイルはリポジトリ単体で読めるようにするための写しであり、
 > Issue と食い違ったら Issue が正しい。
 
+## いま
+
+1.0.0 を公開済み（2026-10-19。Microsoft Store と GitHub Release `v1.0.0`）。製品は時計と設定だけで、節目（マイルストーン）は置いていない。
+次の版は [DEVELOPMENT_WORKFLOW.md](../DEVELOPMENT_WORKFLOW.md) 第 10 節（ADR 0022）の順で出す。タグは手で打たない。
+
+## 製品の残り
+
+- [ ] 画面の境界をまたぐ瞬間、窓が 1〜2 フレームだけ跳ねる（ADR 0019 の残り）— #101
+
 ## M0（完了）
 
 - [x] Gradle マルチモジュール骨格と規範文書一式
@@ -45,7 +54,7 @@ M1 という節目は無くなった。中身だったストップウォッチ�
 - [ ] SWG-004 の機械強制を `planned` → `active` — #18
 - [ ] QLT-011 の SHA-256 dependency verification を `planned` → `active` — #19
 
-## Store（MSIX）で配る — ADR 0020（2026-10-04 受理・未着手）
+## Store（MSIX）で配る — ADR 0020（完了・2026-10-19 公開）
 
 - [x] #97 窓の下限をクロームが収まる大きさにする（ADR 0021）
 - [x] MSIX を作る Gradle task（`packageMsix`）— #116

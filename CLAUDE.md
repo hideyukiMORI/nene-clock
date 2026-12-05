@@ -127,8 +127,12 @@ Waivers: none | WVR-NNNN
 
 ---
 
-## 6. いまのマイルストーン
+## 6. いまの状態
 
-**M0**（時計と設定永続化、ゲート一式）。ストップウォッチ（FR-010）とタイマー（FR-020）、
-残り 3 タブ（FR-050）は **M1** であり、まだ実装しない。
+**1.0.0 を公開済み**（Microsoft Store と GitHub Release `v1.0.0`）。製品は時計と設定だけである。
+ストップウォッチ（FR-010）とタイマー（FR-020）は要件ではないので実装しない（#105）。節目（マイルストーン）は置いていない。
 現在のタスクは [docs/todo/current.md](docs/todo/current.md)。
+
+次の版は [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md) 第 10 節の順で出す
+（[ADR 0022](docs/adr/0022-distributables-are-built-once-and-published-unchanged.md)）。
+**タグは手で打たない。** `Release` ワークフローが、Store に出した実行の commit に打つ。
