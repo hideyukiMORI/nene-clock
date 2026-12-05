@@ -79,6 +79,7 @@ public final class ColourField {
         }
     };
 
+    private Consumer<RgbColor> moving = colour -> {};
     private Consumer<RgbColor> chosen = colour -> {};
     private HsbCoordinate position = HsbCoordinate.of(RgbColor.DEFAULT_FONT, 0f);
     private Grip grip = Grip.PLANE;
@@ -101,6 +102,15 @@ public final class ColourField {
             public void mouseDragged(MouseEvent event) {
                 moveTo(event.getX(), event.getY());
             }
+
+            // 🔑 保存するのは離したときの 1 回だけ（ADR 0024）。
+            @Override
+            public void mouseReleased(MouseEvent event) {
+                RgbColor settled = emitted;
+                if (settled != null) {
+                    chosen.accept(settled);
+                }
+            }
         };
         surface.addMouseListener(pointer);
         surface.addMouseMotionListener(pointer);
@@ -111,7 +121,12 @@ public final class ColourField {
         return surface;
     }
 
-    /** 色が選ばれたことの宛先を 1 度だけ結ぶ。 */
+    /** 掴んでいる間に色が動いたことの宛先を 1 度だけ結ぶ。映すだけで、保存しない。 */
+    public void onColourMoved(Consumer<RgbColor> action) {
+        this.moving = Objects.requireNonNull(action, "action");
+    }
+
+    /** 離して色が決まったことの宛先を 1 度だけ結ぶ（ADR 0024）。 */
     public void onColourChosen(Consumer<RgbColor> action) {
         this.chosen = Objects.requireNonNull(action, "action");
     }
@@ -150,7 +165,7 @@ public final class ColourField {
         position = moved;
         RgbColor picked = moved.toColour();
         emitted = picked;
-        chosen.accept(picked);
+        moving.accept(picked);
     }
 
     private int planeWidth() {
