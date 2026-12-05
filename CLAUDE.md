@@ -132,7 +132,7 @@ Waivers: none | WVR-NNNN
 
 ## 6. いまの状態
 
-**1.0.0 を公開済み**（Microsoft Store と GitHub Release `v1.0.0`）。製品は時計と設定だけである。
+**1.0.1 を公開済み**（Microsoft Store と GitHub Release `v1.0.1`）。製品は時計と設定だけである。
 ストップウォッチ（FR-010）とタイマー（FR-020）は要件ではないので実装しない（#105）。節目（マイルストーン）は置いていない。
 現在のタスクは [docs/todo/current.md](docs/todo/current.md)。
 

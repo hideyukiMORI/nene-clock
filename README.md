@@ -336,7 +336,7 @@ The normative documents are written in Japanese; code, comments and this README 
 
 ### Roadmap
 
-1.0.0 is out (2026-10-19) on the Microsoft Store and as the MSI, the portable zip and the `.deb` on
+1.0.1 is out (2026-12-05) on the Microsoft Store and as the MSI, the portable zip and the `.deb` on
 GitHub Releases: the clock, persisted settings, the settings modal, bundled typefaces, colours,
 Japanese/English and padding. The product is the clock and its settings; there is no stopwatch or timer
 planned.
