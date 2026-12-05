@@ -244,7 +244,7 @@ UI を変えたら撮り直す必要がある（画像はコードから生成�
 | 同じ実行の MSI の SHA-256 | `089312f9c341612e3fbe7d602d7cfa586b5b56a0a85e8094dceb9c4ce483ba26` |
 | 同じ実行の zip の SHA-256 | `29502a26b4a9ea45aa483366b7e300b8d3a67735bd61e3900f7eb68fb2439e39` |
 | WACK | 総合 **PASS**（2026-12-05・この実行の MSIX の身元だけを書き換えた写し。任意の検査の FAIL 1 は第 29 節と同じ中身）。gate-proofs 第 36 節 |
-| 状態 | **施主の申請待ち**（2026-12-05 時点） |
+| 状態 | **申請済み・認定待ち**（2026-12-05 に施主が Partner Center で申請） |
 
 前の提出（Submission 1・1.0.0）は実行 [39116380259](https://github.com/hideyukiMORI/nene-clock/actions/runs/39116380259)（main `53a75e1`・MSIX の SHA-256 `2980da5d…b03ec`）。2026-10-19 に認定・公開され、GitHub の `v1.0.0` に出した（本番は実行 39247461075）。
 

@@ -7,7 +7,7 @@
 
 1.0.0 を公開済み（2026-10-19。Microsoft Store と GitHub Release `v1.0.0`）。製品は時計と設定だけで、節目（マイルストーン）は置いていない。
 次の版は [DEVELOPMENT_WORKFLOW.md](../DEVELOPMENT_WORKFLOW.md) 第 10 節（ADR 0022）の順で出す。タグは手で打たない。
-1.0.1（#143・#144・#171）を Release の実行 47507967314 で作った。施主の Store への申請待ち（#178。控えは [release/store-listing.md](../release/store-listing.md)）。
+1.0.1（#143・#144・#171）を Release の実行 47507967314 で作った。2026-12-05 に施主が Store へ申請し、認定待ち（#178。認定の後に GitHub の `v1.0.1` を dry run → 施主の GO で本番。控えは [release/store-listing.md](../release/store-listing.md)）。
 
 ## 製品の残り
 
