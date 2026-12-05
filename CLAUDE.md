@@ -69,13 +69,16 @@ Claude Code / AI エージェントがこのリポジトリで作業するため
 選び方の表は [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md) 第 9 節が正本。
 
 ```bash
-./gradlew :core:domain:test               # その振る舞いを持つモジュールと、直接の呼び出し元
+./gradlew :core:domain:check              # その振る舞いを持つモジュールと、直接の呼び出し元（test ではなく check）
 ./gradlew validateConformance             # 文書・規則 ID・waiver・モジュールグラフを触ったとき
-./gradlew :quality:architecture-tests:test # 依存方向・例外区画を触ったとき
+./gradlew :quality:architecture-tests:check # 依存方向・例外区画を触ったとき
 ./gradlew :build-logic:test               # 規約検査そのものを触ったとき
 ./gradlew run                             # 🔴 UI を触ったら必ず目視する（check は見た目を何も言わない）
 ./gradlew spotlessApply                   # 整形を直す（検査は spotlessCheck が check の中で行う）
 ```
+
+モジュール単位では **`test` ではなく `check`** を回す。`test` だけだと、テストソースの Checkstyle・forbidden-apis が
+漏れる（PR #140 で、手元の `test` は緑なのに CI の `check` が落ちた）。
 
 ```bash
 ./gradlew check   # 唯一の完了定義。回すのは CI（PR）と、引き渡し前の最大 1 回だけ

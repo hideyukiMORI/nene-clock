@@ -175,17 +175,20 @@ Waivers: none | WVR-NNNN
 
 ### 9.2 何を変えたら、何を回すか
 
+モジュール単位で回すのは **`test` ではなく `check`**（テスト・テストソースの Checkstyle・forbidden-apis・Error Prone をまとめて回す）。
+`test` だけだと、テストソースへの静的検査が漏れる（PR #140 で、手元の `test` は緑なのに CI の `check` が落ちた）。
+
 | 変えたもの | 回すもの | 回さないもの（理由） |
 | --- | --- | --- |
 | 文書（`*.md`）・コード内のコメント・PR 本文・日報・引き継ぎ書 | 規則 ID・waiver・モジュールグラフの記述に触れたなら `./gradlew validateConformance`（CNF-005 / CNF-009 / CNF-010）。触れていないなら**何も回さない** | 単体テスト・ArchUnit・全件。Java とビルドの入力が 1 バイトも変わっていない |
-| `:core:domain` の振る舞い | `:core:domain:test` ＋ 直接の呼び出し元 `:core:application:test` | UI・アダプタのテスト（依存は core へ向かうだけで、逆は無い — ARC-002） |
-| `:core:application` の振る舞い・ポートの契約 | `:core:application:test`。**ポートの署名や契約を変えたなら**その実装アダプタの `test` も | `:core:domain:test`（下位は変わっていない） |
-| `:adapters:*` の実装 | そのアダプタの `test` だけ（例: `:adapters:preferences:test`）。保存形式を変えたなら移行のテストを必ず含める | 他のアダプタ（互いに依存しない） |
-| `:ui:swing` の描画・レイアウト・文言 | `:ui:swing:test` ＋ 🔴 **`./gradlew run` で目視**し、見たものを [quality/gate-proofs.md](quality/gate-proofs.md) に記録する（QLT-012） | 他モジュールのテスト。⚠️ **`check` の緑は見た目について何も言わない**（2026-09-04 に 4 件の見落とし） |
-| `:app`（合成ルート）・起動経路 | `:app:test` ＋ `./gradlew run` で起動確認 | core のテスト |
-| 同梱書体の追加・差し替え | `:adapters:font-catalog:test`（存在・SHA-256・Regular で描けるか）＋ `:ui:swing:test`（`:ui:swing` は **testImplementation で font-catalog に依存**している。production の依存グラフには現れない辺である） | 他すべて |
+| `:core:domain` の振る舞い | `:core:domain:check` ＋ 直接の呼び出し元 `:core:application:check` | UI・アダプタのテスト（依存は core へ向かうだけで、逆は無い — ARC-002） |
+| `:core:application` の振る舞い・ポートの契約 | `:core:application:check`。**ポートの署名や契約を変えたなら**その実装アダプタの `check` も | `:core:domain:check`（下位は変わっていない） |
+| `:adapters:*` の実装 | そのアダプタの `check` だけ（例: `:adapters:preferences:check`）。保存形式を変えたなら移行のテストを必ず含める | 他のアダプタ（互いに依存しない） |
+| `:ui:swing` の描画・レイアウト・文言 | `:ui:swing:check` ＋ 🔴 **`./gradlew run` で目視**し、見たものを [quality/gate-proofs.md](quality/gate-proofs.md) に記録する（QLT-012） | 他モジュールのテスト。⚠️ **`check` の緑は見た目について何も言わない**（2026-09-04 に 4 件の見落とし） |
+| `:app`（合成ルート）・起動経路 | `:app:check` ＋ `./gradlew run` で起動確認 | core のテスト |
+| 同梱書体の追加・差し替え | `:adapters:font-catalog:check`（存在・SHA-256・Regular で描けるか）＋ `:ui:swing:check`（`:ui:swing` は **testImplementation で font-catalog に依存**している。production の依存グラフには現れない辺である） | 他すべて |
 | `build-logic` の規約検査 | `:build-logic:test`（正例・反例 — QLT-007）＋ `./gradlew validateConformance` | アプリのテスト |
-| モジュール境界・依存方向・例外区画・`config/forbiddenapis/*` | `:quality:architecture-tests:test` ＋ `./gradlew validateConformance` | |
+| モジュール境界・依存方向・例外区画・`config/forbiddenapis/*` | `:quality:architecture-tests:check` ＋ `./gradlew validateConformance` | |
 | 共通基盤（`build.gradle.kts` / `settings.gradle.kts` / `gradle.properties` / `build-logic` の規約プラグイン / `config/` / 整形設定 / JDK / 依存 lock） | **全件 `./gradlew check`** — これが「限定した検査では影響を確認できない具体的な理由」の例である | |
 
 表に無いものを変えたときは、**影響先を 1 つずつ挙げてから**選ぶ。挙げられないなら、それは
