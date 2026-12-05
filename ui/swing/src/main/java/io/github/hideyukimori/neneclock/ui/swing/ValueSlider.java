@@ -18,6 +18,9 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>この部品からは範囲外の値が出てこない。文字の大きさ（FR-041）にも透明度（FR-044 / FR-046）にも
  * 使うが、範囲を知っているのは呼ぶ側であって、この部品ではない。
+ *
+ * <p>🔑 宛先は 2 つある（ADR 0024）。押している間の値は {@link #onMoved}、離したときの値は
+ * {@link #onSettled} へ出る。保存するのは離したときだけでよい。
  */
 public final class ValueSlider {
 
@@ -37,6 +40,7 @@ public final class ValueSlider {
     private final int maximum;
 
     private IntConsumer moved = value -> {};
+    private IntConsumer settled = value -> {};
     private @Nullable Palette palette;
     private int value;
 
@@ -57,6 +61,11 @@ public final class ValueSlider {
             public void mouseDragged(MouseEvent event) {
                 moved.accept(valueAt(event.getX()));
             }
+
+            @Override
+            public void mouseReleased(MouseEvent event) {
+                settled.accept(valueAt(event.getX()));
+            }
         };
         surface.addMouseListener(pointer);
         surface.addMouseMotionListener(pointer);
@@ -67,9 +76,14 @@ public final class ValueSlider {
         return surface;
     }
 
-    /** 動かされたことの宛先を 1 度だけ結ぶ。 */
+    /** 押している間に値が動いたことの宛先を 1 度だけ結ぶ。映すだけで、保存しない。 */
     public void onMoved(IntConsumer action) {
         this.moved = Objects.requireNonNull(action, "action");
+    }
+
+    /** 離して値が決まったことの宛先を 1 度だけ結ぶ。動いた値と同じでも必ず届く（ADR 0024）。 */
+    public void onSettled(IntConsumer action) {
+        this.settled = Objects.requireNonNull(action, "action");
     }
 
     /** 現在値と配色を反映する。 */

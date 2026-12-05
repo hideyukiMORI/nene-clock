@@ -59,6 +59,7 @@ public final class SettingsDialog {
     private final TypefacePickerPanel typefaces;
     private final ColourPickerPanel colours;
 
+    private Runnable hidden = () -> {};
     private SettingsDestination showing = SettingsDestination.FORM;
     private UiText statusLine = UiText.SAVED;
     private @Nullable UiTheme theme;
@@ -99,9 +100,15 @@ public final class SettingsDialog {
         dialog.setVisible(true);
     }
 
-    /** 閉じる。 */
+    /** 閉じる。閉じる経路はここ 1 本（SWG-007）。 */
     public void hide() {
         dialog.setVisible(false);
+        hidden.run();
+    }
+
+    /** 閉じたことの宛先を 1 度だけ結ぶ。掴んだまま閉じられた値を確定させるのに使う（ADR 0024）。 */
+    public void onHidden(Runnable action) {
+        this.hidden = Objects.requireNonNull(action, "action");
     }
 
     /** 開いているかどうか。 */
