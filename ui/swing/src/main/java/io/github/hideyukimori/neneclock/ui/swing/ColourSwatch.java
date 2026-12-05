@@ -50,6 +50,7 @@ public final class ColourSwatch {
     /** 選ばれたことの宛先を 1 度だけ結ぶ。 */
     public void onChosen(Consumer<RgbColor> action) {
         Objects.requireNonNull(action, "action");
+        KeyboardControl.pressable(surface, () -> action.accept(value));
         surface.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -85,6 +86,7 @@ public final class ColourSwatch {
         canvas.setStroke(new BasicStroke(RING));
         canvas.setColor(selected ? palette.accent() : palette.hairline());
         canvas.draw(new RoundRectangle2D.Double(INSET, INSET, width - DOUBLE_INSET, HEIGHT - DOUBLE_INSET, ARC, ARC));
+        KeyboardControl.paintFocus(canvas, surface, palette);
         canvas.dispose();
     }
 }

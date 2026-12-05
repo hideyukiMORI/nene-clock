@@ -7,10 +7,13 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.RoundRectangle2D;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.IntConsumer;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
+import javax.swing.KeyStroke;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,6 +31,7 @@ public final class ValueSlider {
     private static final int WIDTH = 220;
     private static final int TRACK = 4;
     private static final int KNOB = 14;
+    private static final int PAGE = 10;
 
     private final JPanel surface = new JPanel(null) {
         @Override
@@ -69,6 +73,31 @@ public final class ValueSlider {
         };
         surface.addMouseListener(pointer);
         surface.addMouseMotionListener(pointer);
+        listenToTheKeyboard();
+    }
+
+    /**
+     * ← ↓ で 1 段下げ、→ ↑ で 1 段上げる。PageDown / PageUp は 10 段、Home / End は端まで。
+     *
+     * <p>押している間は映すだけで、キーを離したときに決まる（ADR 0024）。押し続けて値を流しても、保存は 1 回。
+     */
+    private void listenToTheKeyboard() {
+        Map<KeyStroke, Runnable> bindings = new HashMap<>();
+        Map<String, Integer> steps =
+                Map.of("LEFT", -1, "DOWN", -1, "RIGHT", 1, "UP", 1, "PAGE_DOWN", -PAGE, "PAGE_UP", PAGE);
+        steps.forEach((key, step) -> {
+            bindings.put(KeyStroke.getKeyStroke(key), () -> moved.accept(clamp(value + step)));
+            bindings.put(KeyStroke.getKeyStroke("released " + key), () -> settled.accept(value));
+        });
+        bindings.put(KeyStroke.getKeyStroke("HOME"), () -> moved.accept(minimum));
+        bindings.put(KeyStroke.getKeyStroke("released HOME"), () -> settled.accept(value));
+        bindings.put(KeyStroke.getKeyStroke("END"), () -> moved.accept(maximum));
+        bindings.put(KeyStroke.getKeyStroke("released END"), () -> settled.accept(value));
+        KeyboardControl.keys(surface, bindings);
+    }
+
+    private int clamp(int candidate) {
+        return Math.min(maximum, Math.max(minimum, candidate));
     }
 
     /** 画面に載せるための Swing 部品。 */
@@ -119,6 +148,8 @@ public final class ValueSlider {
         canvas.fill(new RoundRectangle2D.Double(KNOB / 2.0, top, Math.max(TRACK, filled), TRACK, TRACK, TRACK));
         canvas.setColor(palette.text());
         canvas.fill(new Ellipse2D.Double(filled, (HEIGHT - KNOB) / 2.0, KNOB, KNOB));
+        KeyboardControl.paintFocus(
+                canvas, surface, palette, new RoundRectangle2D.Double(0, 0, usable + KNOB, HEIGHT, KNOB, KNOB));
         canvas.dispose();
     }
 }
