@@ -53,6 +53,10 @@ public final class ClockWindow {
         this.chrome = Objects.requireNonNull(chrome, "chrome");
         frame.setUndecorated(true);
         frame.setIconImages(AppIcon.images());
+        // 🔴 時計は前面を求めない（Issue #171）。JDK は窓を表示し直す・前へ出すときに SetForegroundWindow を呼ぶ。
+        //    後ろにいるときに呼ぶと Windows が断り、代わりにタスクバーを光らせる（施主の別の PC で、長時間の起動中に見えた）。
+        //    クリックすれば今まで通り前面に来る。設定画面（JDialog）はこの設定を継がないので、開けばキーボードで操作できる。
+        frame.setAutoRequestFocus(false);
         // 🔴 Alt+F4 で窓だけ消え、タイマーが EDT を生かしたままプロセスが残った（Issue #137）。
         //    閉じる要求は自分で受け取り、閉じるボタンと同じ 1 本の経路へ渡す。
         frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
