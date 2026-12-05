@@ -61,6 +61,7 @@ public final class ColourPickerPanel {
     private final JLabel contrast = TextRendering.label("");
     private final MoodChip repair = new MoodChip();
 
+    private Consumer<RgbColor> moving = colour -> {};
     private Consumer<RgbColor> chosen = colour -> {};
     private ColourEditing editing = new ColourEditing(UserSettings.defaults(), SettingsDestination.FONT_COLOUR);
 
@@ -73,6 +74,7 @@ public final class ColourPickerPanel {
             presets.add(swatch);
             swatches.add(swatch.component());
         }
+        field.onColourMoved(picked -> moving.accept(picked));
         field.onColourChosen(picked -> chosen.accept(picked));
         repair.onPressed(() -> chosen.accept(readableAgainst(editing.counterpart())));
         layOut();
@@ -84,7 +86,12 @@ public final class ColourPickerPanel {
         return surface;
     }
 
-    /** 色が選ばれたことの宛先を 1 度だけ結ぶ。 */
+    /** 面を掴んでいる間に色が動いたことの宛先を 1 度だけ結ぶ。映すだけで、保存しない（ADR 0024）。 */
+    public void onColourMoved(Consumer<RgbColor> action) {
+        this.moving = Objects.requireNonNull(action, "action");
+    }
+
+    /** 色が決まったことの宛先を 1 度だけ結ぶ。 */
     public void onColourChosen(Consumer<RgbColor> action) {
         this.chosen = Objects.requireNonNull(action, "action");
     }
