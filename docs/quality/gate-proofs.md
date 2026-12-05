@@ -1,6 +1,6 @@
 # ゲート発火の証明
 
-> Status: 記録 / 最終実測 2026-12-05（第 34 節）
+> Status: 記録 / 最終実測 2026-12-05（第 35 節）
 > 根拠となる規則: QLT-007（カスタムゲートには negative proof が要る）
 
 **検査は「落ちること」を見るまで信用しない。** 各ゲートについて、最小の違反を仕込んだ状態で
@@ -42,10 +42,10 @@ CI: ubuntu-24.04 / Temurin 21 / 同梱 Wrapper
 
 | 区画 | 既定から外したもの | 呼んでいる禁止 API | 結果 |
 | --- | --- | --- | --- |
-| `:adapters:system-time` | signaturesFiles から `determinism.txt` と `process-control.txt` を外す（残すのは base / platform） | `LocalDateTime.now(Clock)` / `Clock.system(ZoneId)` / `ZoneId.systemDefault()` | `check` 成功 |
+| `:adapters:system-time` | signaturesFiles から `determinism.txt` だけを外す（残すのは base / platform / process-control。第 35 節） | `LocalDateTime.now(Clock)` / `Clock.system(ZoneId)` / `ZoneId.systemDefault()` | `check` 成功 |
 | `:app` | signaturesFiles から `process-control.txt` を外す（残すのは base / determinism / platform）。bundled から `jdk-system-out` を外す | `System.err.println` / `System.exit` | `check` 成功 |
 
-⚠️ `:adapters:system-time` が `process-control.txt` まで外しているのは、コメントの意図（determinism だけを外す）と食い違う（#166）。
+`:adapters:system-time` が `process-control.txt` まで外していた食い違い（#166）は 2026-12-05 に直した（第 35 節）。
 
 `:adapters:font-catalog` は例外区画ではない。`platform.txt` の免除は書体を同梱したときに畳んだ（第 9.1 節・ADR 0006）。
 
@@ -1638,4 +1638,20 @@ README の 3 項目（乗り換えると引き継ぐ／Store 版での変更は�
 
 - `NeNe Clock.exe` のプロセスが 2 つ見えるのは二重起動ではない。親（ランチャ）が子を起こし、窓を持つのは子だけ（Store 版で親子関係を確かめた）
 - 🔴 まだ証明していないこと: `User.dat` の中身（読み込みに管理者権限が要るので開いていない）。段 3 のあと MSI 版を入れ直して元の見た目で起動するところ（本物の設定が控えと同じことまでは確かめた）
+
+---
+
+## 35. `:adapters:system-time` でも `System.exit` を落とす（Issue #166・2026-12-05）
+
+system-time の forbidden-apis の上書きは、determinism だけを外すつもりで `process-control.txt` まで外していた。
+上書きに `process-control.txt` を戻した。
+
+`SystemWallClockAdapter` に `System.exit(3)` を呼ぶメソッドを一時的に足して `:adapters:system-time:forbiddenApisMain` を回し、戻した。
+
+| 木 | 結果 |
+| --- | --- |
+| 直す前の `build.gradle.kts` | `BUILD SUCCESSFUL`（**通ってしまう**。#166 の指摘どおり） |
+| 直した後 | `FAILED`。`Forbidden method invocation: java.lang.System#exit(int) [プロセスを終わらせる判断は合成ルート（:app）の責務。ライブラリ層で exit しない（ARC-006 / ADR 0005）]` |
+
+**落ちた理由は process-control の署名そのものである**（別の理由で落ちたのではない）。
 

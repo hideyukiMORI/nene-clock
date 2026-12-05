@@ -22,5 +22,7 @@ tasks.withType<CheckForbiddenApis>().configureEach {
         files(
             rootProject.file("config/forbiddenapis/base.txt"),
             rootProject.file("config/forbiddenapis/platform.txt"),
+            // 🔴 外すのは determinism だけ。process-control まで外れて System.exit が書けていた（Issue #166）。
+            rootProject.file("config/forbiddenapis/process-control.txt"),
         )
 }
