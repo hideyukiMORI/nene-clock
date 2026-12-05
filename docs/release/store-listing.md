@@ -232,23 +232,23 @@ UI を変えたら撮り直す必要がある（画像はコードから生成�
 
 ## 提出の控え
 
-1.0.0 として提出し、公開された MSIX は、次の実行の成果物である。GitHub Release `v1.0.0` には、この実行の MSI・zip・`.deb` をそのまま出した（ADR 0022）。
+1.0.1 として提出する MSIX は、次の実行の成果物である（Submission 2）。認定の後、GitHub Release `v1.0.1` にはこの実行の MSI・zip・`.deb` をそのまま出す（ADR 0022）。
 次の版を出すときは、提出する実行でこの表を書き換える。
 
 | 項目 | 値 |
 | --- | --- |
-| 実行 | [39116380259](https://github.com/hideyukiMORI/nene-clock/actions/runs/39116380259)（2026-10-18・main `53a75e1`・版 1.0.0。10-15 の 6 本の修正と #150 を含む） |
-| 成果物 | `nene-clock-store-msix` の中の `NeNe-Clock-store.msix`（31 MB） |
-| MSIX の SHA-256 | `2980da5d0a06e4e3a28422081cc660e9672f3e019d1bfc9b3bc9d544232b03ec` |
-| マニフェスト | `HideyukiMori.NeNeClock` / `CN=C37230AA-B52D-403B-9BFD-E7980F088422` / `Hideyuki Mori` / 版 `1.0.0.0` |
-| 同じ実行の MSI の SHA-256 | `fb900736f0a32033ac87acb23337122965e52206931da7ac9acb7024c7f48ec8` |
-| 同じ実行の zip の SHA-256 | `07aaee1edc8105b62e99eaa79c059e5ba4b63c9138aff944676e4efb0102cf48` |
-| WACK | 2026-10-04 に、前の控え（実行 37199220858）に対して通した: PASS 22・WARNING 1（高 DPI）・任意の検査の FAIL 1（ブロック済みの実行可能ファイル）。`docs/quality/gate-proofs.md` 第 29 節。今回の実行には回していない |
-| 状態 | **2026-10-19 に認定・公開された**（Submission 1。https://apps.microsoft.com/detail/9N5G1ZXK0MV7）。2026-10-18 に施主が Partner Center で提出した。同じ実行の MSI・zip・`.deb` を `publish_from_run`（本番は実行 39247461075）で GitHub の `v1.0.0` に出した。WACK はこの実行には回していない（施主の判断 2026-10-18: 10-04 からの変更は Java の中身だけで、パッケージの形は変わっていない） |
+| 実行 | [47507967314](https://github.com/hideyukiMORI/nene-clock/actions/runs/47507967314)（2026-12-05・main `3574f90`・版 1.0.1。#143・#144・#171 を含む） |
+| 成果物 | `nene-clock-store-msix` の中の `NeNe-Clock-store.msix`（32 MB）。施主が上げやすいように `C:\Users\Public\nene-clock-store\submit-1.0.1\` にも置いた |
+| MSIX の SHA-256 | `993952338d5b105657dd6e56b7c959108e8b489e87862c8d16a0241cfee09fb5` |
+| マニフェスト | `HideyukiMori.NeNeClock` / `CN=C37230AA-B52D-403B-9BFD-E7980F088422` / `Hideyuki Mori` / 版 `1.0.1.0` |
+| 同じ実行の MSI の SHA-256 | `089312f9c341612e3fbe7d602d7cfa586b5b56a0a85e8094dceb9c4ce483ba26` |
+| 同じ実行の zip の SHA-256 | `29502a26b4a9ea45aa483366b7e300b8d3a67735bd61e3900f7eb68fb2439e39` |
+| WACK | この実行には回していない。最後に通したのは 2026-10-04（実行 37199220858・gate-proofs 第 29 節） |
+| 状態 | **施主の申請待ち**（2026-12-05 時点） |
 
-前の控え（実行 37199220858・2026-10-04・main `3b2d13e`）は、10-15 の修正の前の木から作られていたので使わない（引き継ぎ書 2026-10-15 第 3 節）。
+前の提出（Submission 1・1.0.0）は実行 [39116380259](https://github.com/hideyukiMORI/nene-clock/actions/runs/39116380259)（main `53a75e1`・MSIX の SHA-256 `2980da5d…b03ec`）。2026-10-19 に認定・公開され、GitHub の `v1.0.0` に出した（本番は実行 39247461075）。
 
-成果物の保存期間は 90 日（2027-01-16 ごろまで）。
+成果物の保存期間は 90 日（2027-03-05 ごろまで）。
 
 ## そのほかの入力
 
