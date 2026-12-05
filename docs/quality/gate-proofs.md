@@ -1335,6 +1335,7 @@ msix: skipped (makeappx is a Windows SDK tool; the MSIX is built on Windows only
 
 - **できた MSIX を実機に入れていない。** Store の身元で作ったものは署名が無く、手元には入らない。
   2026-10-04 に実機に入れたのは、検証用の身元で手で包んだもの（同じ app-image・同じマニフェストの形）である
+  ⇒ Store が配った 1.0.0.0（Store が署名したもの）は 2026-12-05 に実機に入れ、設定の在りかを測った（第 34 節）
 - app-image と食い違う MSIX を作らせて、突き合わせが落ちるところ
 - ~~版が 1.0.0 以上のときに `NeNe-Clock-store.msix` という名前になる側~~ ⇒ 版を上げた PR で実測した（#119・run [37194975128](https://github.com/hideyukiMORI/nene-clock/actions/runs/37194975128)）:
   `msix: NeNe-Clock-store.msix (144 app-image files verified, 25 logos indexed by resources.pri, version 1.0.0.0)`
@@ -1609,3 +1610,29 @@ WSLg で `installDist` した時計を起動し、時刻のラベルの文字が
 - 最初の 2 回は置き場所を誤った（`.java` を抜かした）ので、アプリには初回起動に見えていた。フッターが普段の文言だったことで気づき、置き直して撮り直した
 - 英語の壊れた値の文言は 73 文字でフッターからはみ出すおそれがあったので、いちばん長い既存の文言（66 文字）と同じくらいの 67 文字に縮めた（英語での画面は見ていない。既定の言語が日本語なので、既定値で始まると日本語で出る）
 - 単体テスト: `PreferencesSettingsAdapterUnreadableTest`（6 件。修正前に 5 件落ちることを確かめた）・`SettingsHandlerTest.keepsWhyTheSettingsCouldNotBeRestored`
+
+---
+
+## 34. 設定の在りかを Store が署名したパッケージで測った（Issue #162・2026-12-05）
+
+README の「設定と Store 版」の 3 項目（#122 / PR #159）は、2026-10-04 に自己署名の MSIX で測った結果を根拠にしていた。
+施主の Windows 実機に Store から 1.0.0 を入れて測り直した。
+
+| 対象 | 値 |
+| --- | --- |
+| Store 版 | `HideyukiMori.NeNeClock` 1.0.0.0・`SignatureKind: Store`・`C:\Program Files\WindowsApps\HideyukiMori.NeNeClock_1.0.0.0_x64__3sft4ch5kzywy\` から起動 |
+| 乗り換え元 | MSI 版 0.2.6（`%LOCALAPPDATA%\NeNe Clock\`）。設定は保存形式 v8 の 15 キー |
+| 本物の設定 | `HKCU\Software\JavaSoft\Prefs\io\github\hideyukimori\neneclock`。MSI 版を止めてから `reg export` で控え（`before.reg`）を取り、各段で書き出して `fc.exe` で比べた |
+
+| 段 | 見たこと | 結果 |
+| --- | --- | --- |
+| 1. Store 版を入れて起動 | 施主の目視（Anton・68・黒文字・背景 RGB 201,162,39） | **MSI 版の設定のまま始まった**。起動後の本物の設定は控えと相違なし |
+| 2. Store 版で設定を 1 つ変えて終了 | 本物の設定と控えの比較。パッケージ専用の `SystemAppData\Helium\User.dat` の更新時刻 | **本物の設定は相違なし**。`User.dat` は終了時（17:41:19）に更新された |
+| 3. Store 版と MSI 版を両方消した | `%LOCALAPPDATA%\Packages\HideyukiMori.NeNeClock_3sft4ch5kzywy` の有無。MSI 版の置き場の有無。本物の設定と控えの比較 | **パッケージ専用の置き場は消えた**。MSI 版の置き場も消えた。**本物の設定は残り、控えと相違なし** |
+
+README の 3 項目（乗り換えると引き継ぐ／Store 版での変更は書き戻されない／Store 版を消すと Store 版の設定だけ消える）と、
+「インストーラ版を消しても設定は残る」（README の「残すもの」）は、Store が署名したパッケージでもそのとおりだった。
+
+- `NeNe Clock.exe` のプロセスが 2 つ見えるのは二重起動ではない。親（ランチャ）が子を起こし、窓を持つのは子だけ（Store 版で親子関係を確かめた）
+- 🔴 まだ証明していないこと: `User.dat` の中身（読み込みに管理者権限が要るので開いていない）。段 3 のあと MSI 版を入れ直して元の見た目で起動するところ（本物の設定が控えと同じことまでは確かめた）
+
