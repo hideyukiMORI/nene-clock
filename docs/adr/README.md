@@ -38,3 +38,4 @@ ADR は「なぜそう決めたか」「何を却下したか」を書く。
 | [0021](0021-the-window-is-never-wider-than-its-chrome-requires.md) | 窓の下限は「クロームが収まる大きさ」だけにする。固定の 320×160 をやめる | 受理 |
 | [0022](0022-distributables-are-built-once-and-published-unchanged.md) | 配布物は 1 回だけ作る。GitHub Release は作り直さず、Store に出した実行の成果物をそのまま出す | 受理 |
 | [0023](0023-unreadable-settings-are-kept-not-overwritten.md) | 読めなかった設定は上書きしない。未来の版は読み取り専用、壊れた値は退避してから保存する | 受理 |
+| [0024](0024-dragging-shows-releasing-saves.md) | 掴んで動かしている間は映すだけ。離したときに 1 回だけ保存する | 受理 |

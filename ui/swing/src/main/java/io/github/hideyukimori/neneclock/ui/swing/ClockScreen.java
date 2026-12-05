@@ -15,6 +15,8 @@ import java.awt.Font;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 画面ぜんぶ。窓・クローム・設定モーダルを 1 つの面として束ねる（ARC-011）。
@@ -37,6 +39,11 @@ public final class ClockScreen {
     private final Map<Language, Font> interfaceFonts = new EnumMap<>(Language.class);
 
     private SettingsIntentSink sink = requested -> {};
+    private Consumer<UserSettings> previewed = tentative -> {};
+
+    /** 掴んで動かしている間の設定。離すか閉じるまで保存していない（ADR 0024）。 */
+    private @Nullable UserSettings unsettled;
+
     private Runnable quit = () -> {};
     private UserSettings shown = UserSettings.defaults();
 
@@ -62,6 +69,14 @@ public final class ClockScreen {
     /** 設定を変えたいという意図の宛先を 1 度だけ結ぶ。 */
     public void onSettingsRequested(SettingsIntentSink requested) {
         this.sink = Objects.requireNonNull(requested, "requested");
+    }
+
+    /**
+     * 掴んで動かしている間の設定の宛先を 1 度だけ結ぶ。映すだけで、保存しない（ADR 0024）。
+     * 受け取った側は {@link #renderSettings} で画面全体を描き直す。
+     */
+    public void onSettingsPreviewed(Consumer<UserSettings> requested) {
+        this.previewed = Objects.requireNonNull(requested, "requested");
     }
 
     /** 終わりたいという意図の宛先を 1 度だけ結ぶ。窓を閉じるのも止めるのも合成ルートの仕事。 */
@@ -142,10 +157,29 @@ public final class ClockScreen {
         chrome.onChromeTriggered(this::actOn);
         // 閉じる経路は 1 本。クロームの CLOSE も OS からの要求も同じ意図になる（SWG-007）。
         window.onCloseRequested(() -> quit.run());
-        form.onSettingsRequested(requested -> sink.submit(requested));
+        form.onSettingsRequested(this::decide);
+        form.onSettingsPreviewed(this::preview);
         form.onNavigationRequested(dialog::show);
         typefacePicker.onTypefaceChosen(this::chooseTypeface);
-        colourPicker.onColourChosen(this::chooseColour);
+        colourPicker.onColourMoved(colour -> preview(withColour(colour)));
+        colourPicker.onColourChosen(colour -> decide(withColour(colour)));
+        // 掴んだまま閉じられたら（ESC・閉じるボタン・終了）、離したことは届かない。映している値で確定させる。
+        dialog.onHidden(() -> {
+            UserSettings pending = unsettled;
+            if (pending != null) {
+                decide(pending);
+            }
+        });
+    }
+
+    private void preview(UserSettings tentative) {
+        unsettled = tentative;
+        previewed.accept(tentative);
+    }
+
+    private void decide(UserSettings requested) {
+        unsettled = null;
+        sink.submit(requested);
     }
 
     private void actOn(ChromeIcon icon) {
@@ -160,11 +194,11 @@ public final class ClockScreen {
     }
 
     private void chooseTypeface(Typeface typeface) {
-        sink.submit(shown.withTypeface(typeface));
+        decide(shown.withTypeface(typeface));
     }
 
-    private void chooseColour(RgbColor colour) {
+    private UserSettings withColour(RgbColor colour) {
         boolean background = dialog.showingNow() == SettingsDestination.BACKGROUND_COLOUR;
-        sink.submit(background ? shown.withBackgroundColor(colour) : shown.withFontColor(colour));
+        return background ? shown.withBackgroundColor(colour) : shown.withFontColor(colour);
     }
 }
