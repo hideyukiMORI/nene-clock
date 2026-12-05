@@ -297,10 +297,10 @@ waiver ファイルの命名・必須項目（Rule / Scope / Issue / Expires）�
 | コンパイル | 型安全・網羅性・警告ゼロ | `javac -Xlint:all -Werror --release 21` |
 | null 解析 | `null` の意味の固定 | Error Prone ＋ NullAway（error） |
 | 整形 | 文字列としての正本 | Spotless ＋ palantir-java-format |
-| API 禁止 | メソッド単位の禁止 | forbidden-apis（base / determinism / bundled 束） |
+| API 禁止 | メソッド単位の禁止 | forbidden-apis（`config/forbiddenapis/` の base / determinism / platform / process-control と bundled 束） |
 | 静的解析 | 構造と複雑度 | Checkstyle |
 | アーキテクチャ | レイヤ・パッケージ境界 | ArchUnit（`:quality:architecture-tests`） |
-| 規約検査 | NeNe Clock 固有 | `validateConformance`（CNF-001..011） |
+| 規約検査 | NeNe Clock 固有 | `validateConformance`（CNF-001..014） |
 | 検査自身のテスト | 規約検査の正例・反例 | `:build-logic:test`（`check` から依存する） |
 | 単体テスト | 振る舞い | JUnit 5（headless） |
 | カバレッジ | 中核の検証密度 | JaCoCo（core 2 モジュールで分岐 90%） |

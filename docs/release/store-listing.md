@@ -212,8 +212,8 @@ UI を変えたら撮り直す必要がある（画像はコードから生成�
 
 ## 提出の控え
 
-提出する MSIX は、次の実行の成果物である。**認定のあと、GitHub Release にはこの実行の MSI・zip・`.deb` をそのまま出す**（ADR 0022）。
-提出の前に main が進んで作り直したら、この表を書き換える。
+1.0.0 として提出し、公開された MSIX は、次の実行の成果物である。GitHub Release `v1.0.0` には、この実行の MSI・zip・`.deb` をそのまま出した（ADR 0022）。
+次の版を出すときは、提出する実行でこの表を書き換える。
 
 | 項目 | 値 |
 | --- | --- |
@@ -224,7 +224,7 @@ UI を変えたら撮り直す必要がある（画像はコードから生成�
 | 同じ実行の MSI の SHA-256 | `fb900736f0a32033ac87acb23337122965e52206931da7ac9acb7024c7f48ec8` |
 | 同じ実行の zip の SHA-256 | `07aaee1edc8105b62e99eaa79c059e5ba4b63c9138aff944676e4efb0102cf48` |
 | WACK | 2026-10-04 に、前の控え（実行 37199220858）に対して通した: PASS 22・WARNING 1（高 DPI）・任意の検査の FAIL 1（ブロック済みの実行可能ファイル）。`docs/quality/gate-proofs.md` 第 29 節。今回の実行には回していない |
-| 状態 | **2026-10-18 に提出した**（Submission 1・認定中）。施主が Partner Center で入力した。WACK はこの実行には回していない（施主の判断 2026-10-18: 10-04 からの変更は Java の中身だけで、パッケージの形は変わっていない） |
+| 状態 | **2026-10-19 に認定・公開された**（Submission 1。https://apps.microsoft.com/detail/9N5G1ZXK0MV7）。2026-10-18 に施主が Partner Center で提出した。同じ実行の MSI・zip・`.deb` を `publish_from_run`（本番は実行 39247461075）で GitHub の `v1.0.0` に出した。WACK はこの実行には回していない（施主の判断 2026-10-18: 10-04 からの変更は Java の中身だけで、パッケージの形は変わっていない） |
 
 前の控え（実行 37199220858・2026-10-04・main `3b2d13e`）は、10-15 の修正の前の木から作られていたので使わない（引き継ぎ書 2026-10-15 第 3 節）。
 
@@ -236,7 +236,7 @@ UI を変えたら撮り直す必要がある（画像はコードから生成�
 | --- | --- | --- |
 | カテゴリ | 「ユーティリティとツール」を提案する。施主が選ぶ | 時刻を表示する道具 |
 | 価格 | 無料を提案する。施主が決める | README は無料で配っている |
-| プライバシーポリシーの URL | `https://github.com/hideyukiMORI/nene-clock/blob/main/PRIVACY.md` | `PRIVACY.md`（Issue #118。統合されてから有効になる） |
+| プライバシーポリシーの URL | `https://github.com/hideyukiMORI/nene-clock/blob/main/PRIVACY.md` | `PRIVACY.md`（Issue #118） |
 | サポートの連絡先 | `https://github.com/hideyukiMORI/nene-clock/issues` | `PRIVACY.md` の連絡先と同じ |
 | Web サイト | `https://github.com/hideyukiMORI/nene-clock` | |
 | 著作権 | `© 2026 Hideyuki Mori` | `LICENSE` の著作権表示と同じ |
@@ -278,7 +278,7 @@ NeNe Clock is an existing desktop app (Java 21 / Swing, bundled with its own run
 
 ## 確かめていないこと
 
-- この文面で審査に通るか。Loupe は同じ形で通ったが、Clock では申請していない
+- 審査はこの文面で通った（2026-10-19 認定）。どの欄が審査で見られたかは分からない
 - 入力欄の上限は Loupe のときの値である。変わっているかもしれない
 - プライバシーポリシーの設問（「個人情報へのアクセス、収集、または送信を行いますか」）にどう答えるか。
   Loupe は画面の画素を読むので「はい」にした。Clock は画面を読まない。規約 10.5.1 は Win32 を包んだ製品にポリシーを常に求めるので、
