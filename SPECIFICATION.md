@@ -323,7 +323,7 @@ OS のタイトルバーを持たない。時計は「操作する道具」で�
 
 ### リリース
 
-**1.0.0 を公開済み**（2026-10-19。Microsoft Store と GitHub Release `v1.0.0`）。最初の公開は v0.2.0 である（0.1.0 という版は出ていない）。
+**1.0.1 を公開済み**（2026-12-05。Microsoft Store と GitHub Release `v1.0.1`。最初の 1.0.0 は 2026-10-19）。最初の公開は v0.2.0 である（0.1.0 という版は出ていない）。
 
 版は `gradle.properties` の `version` 1 か所で決める。配布物は `Release` ワークフローが 1 回だけ作り、
 その実行の MSIX を Store に出し、認定の後に**同じ実行**の MSI・zip・`.deb` を GitHub Release に出す（ADR 0020 / ADR 0022）。
