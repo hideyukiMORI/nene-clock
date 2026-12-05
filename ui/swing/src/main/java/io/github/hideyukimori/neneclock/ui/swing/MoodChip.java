@@ -45,6 +45,7 @@ public final class MoodChip {
     /** 押されたことの宛先を 1 度だけ結ぶ。 */
     public void onPressed(Runnable action) {
         Objects.requireNonNull(action, "action");
+        KeyboardControl.pressable(surface, () -> action.run());
         surface.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -87,6 +88,7 @@ public final class MoodChip {
                 label,
                 (surface.getWidth() - metrics.stringWidth(label)) / 2,
                 (HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2);
+        KeyboardControl.paintFocus(canvas, surface, palette);
         canvas.dispose();
     }
 }

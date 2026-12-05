@@ -3,25 +3,19 @@ package io.github.hideyukimori.neneclock.ui.swing;
 import io.github.hideyukimori.neneclock.application.ClockFaceExtent;
 import io.github.hideyukimori.neneclock.domain.UserSettings;
 import java.awt.Dimension;
-import java.awt.GraphicsConfiguration;
-import java.awt.MouseInfo;
 import java.awt.Point;
-import java.awt.PointerInfo;
-import java.awt.Rectangle;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.RoundRectangle2D;
 import java.util.Objects;
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
-import org.jspecify.annotations.Nullable;
 
 /**
  * 枠の無いウィンドウ（FR-047）。合成と生存期間だけを持つ（ARC-011）。
@@ -34,8 +28,7 @@ import org.jspecify.annotations.Nullable;
  * 角丸は {@code setShape} の切り抜きで作る。可否を読む手段はこのアプリに無い（ADR 0006）ので、
  * **試して、断られたら角のまま描く**。
  *
- * <p>🔴 ドラッグは実ピクセルで決める（ADR 0019）。ポインタは {@link MouseInfo} から取り、位置は
- * {@link WindowDrag} が決める。**窓が別の画面へ移ったことを知る手段は無い**（実測: JDK は窓の
+ * <p>🔴 ドラッグは実ピクセルで決める（ADR 0019）。掴んで動かすのは {@link WindowGrip} の仕事。**窓が別の画面へ移ったことを知る手段は無い**（実測: JDK は窓の
  * {@code GraphicsConfiguration} を差し替えない）。だから画面の載り換えを検出する経路は持たず、
  * 膨らみは「大きさが設定と違っていたら戻す」で潰す。
  */
@@ -49,12 +42,10 @@ public final class ClockWindow {
     private final JFrame frame = new JFrame("NeNe Clock");
     private final ClockPanel clockPanel;
     private final WindowChrome chrome;
+    private final WindowGrip grip = new WindowGrip(frame);
 
     /** OS から閉じられたことの宛先。閉じるボタンと同じ意図へ渡す（SWG-007）。 */
     private Runnable closeRequested = () -> {};
-
-    /** 掴んでいる間だけ在る。掴んでいなければ動かさない。 */
-    private @Nullable WindowDrag drag;
 
     /** 窓を組み立てる。表示内容は {@code render*} が決める。 */
     public ClockWindow(ClockPanel clockPanel, WindowChrome chrome) {
@@ -172,17 +163,17 @@ public final class ClockWindow {
         MouseAdapter pointer = new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
-                grabTheWindow();
+                grip.grab();
             }
 
             @Override
             public void mouseReleased(MouseEvent event) {
-                drag = null;
+                grip.release();
             }
 
             @Override
             public void mouseDragged(MouseEvent event) {
-                dragTheWindow();
+                grip.drag();
             }
 
             @Override
@@ -224,77 +215,6 @@ public final class ClockWindow {
                 roundTheCorners();
             }
         });
-    }
-
-    /**
-     * 掴み点を覚える。ポインタと窓は、それぞれ<b>自分が載っている画面</b>で読む。
-     *
-     * <p>ポインタを読めないことがある（{@link MouseInfo#getPointerInfo()} は null を返しうる）。
-     * そのときは掴まない。掴んでいなければ動かさないので、窓は静かに留まる。
-     *
-     * <p>🔑 窓の側も<b>ポインタの画面</b>で読む。ドラッグ中、ポインタは常に窓の上にある。
-     * 窓自身の {@code GraphicsConfiguration} は、ピアが既に別の画面の変換を掛けている瞬間にも
-     * 古い画面を返し続ける（実測・ADR 0019）。ポインタの画面のほうが、ピアの見ている現実に近い。
-     */
-    private void grabTheWindow() {
-        grabTheWindowAt(MouseInfo.getPointerInfo());
-    }
-
-    private void grabTheWindowAt(@Nullable PointerInfo pointer) {
-        GraphicsConfiguration windowScreen = frame.getGraphicsConfiguration();
-        if (pointer == null || windowScreen == null) {
-            drag = null;
-            return;
-        }
-        ScreenSpace pointerSpace = spaceOf(pointer.getDevice().getDefaultConfiguration());
-        drag = WindowDrag.grabbedAt(pointer.getLocation(), pointerSpace, frame.getBounds(), pointerSpace);
-    }
-
-    /**
-     * 掴んだ点を保ったまま窓を動かす（ADR 0019）。
-     *
-     * <p>🔴 ポインタは {@link MouseInfo#getPointerInfo()} から取る。{@code getXOnScreen()} は
-     * <b>イベント源（窓）が載っている画面</b>の尺度で返すので、ポインタが別の画面に入った瞬間から
-     * 嘘になる（実測 1282px の食い違い）。{@code getPointerInfo()} は<b>ポインタ自身の画面</b>の
-     * 尺度で返し、その画面も一緒に答える。
-     *
-     * <p>読めないイベントは黙って飛ばす。
-     */
-    private void dragTheWindow() {
-        PointerInfo pointer = MouseInfo.getPointerInfo();
-        if (pointer == null) {
-            return;
-        }
-        moveByCompensation(pointer);
-    }
-
-    /**
-     * 狙った実ピクセルを、ピアの変換を見越して打ち消した Java 座標へ直して渡す。
-     *
-     * <p>渡すのは窓の<b>大きさ</b>だけで、現在位置は渡さない。位置を足し込まないので誤差が
-     * 累積しない。
-     */
-    private void moveByCompensation(PointerInfo pointer) {
-        WindowDrag grabbed = drag;
-        GraphicsConfiguration windowScreen = frame.getGraphicsConfiguration();
-        if (grabbed == null || windowScreen == null) {
-            return;
-        }
-        ScreenSpace pointerSpace = spaceOf(pointer.getDevice().getDefaultConfiguration());
-        frame.setLocation(grabbed.locationFor(pointer.getLocation(), pointerSpace, frame.getSize(), pointerSpace));
-    }
-
-    /**
-     * 画面の記述（原点と尺度）を読む。
-     *
-     * <p>原点は {@code getBounds()}（実ピクセル）、尺度は既定の変換から取る。**画面の一覧は
-     * 尋ねない**（{@code GraphicsEnvironment} の禁止は維持する・ARC-007）。窓とポインタが、
-     * それぞれ自分の画面について答える。
-     */
-    private static ScreenSpace spaceOf(GraphicsConfiguration screen) {
-        Rectangle bounds = screen.getBounds();
-        AffineTransform transform = screen.getDefaultTransform();
-        return ScreenSpace.of(bounds.x, bounds.y, transform.getScaleX(), transform.getScaleY());
     }
 
     /** 子部品へ入ったときも exit が飛ぶので、本当に窓の外へ出たのかを見る。 */

@@ -59,6 +59,7 @@ public final class TypefaceCard {
     /** 選ばれたことの宛先を 1 度だけ結ぶ。 */
     public void onChosen(Consumer<Typeface> action) {
         Objects.requireNonNull(action, "action");
+        KeyboardControl.pressable(surface, () -> action.accept(typeface));
         surface.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -94,6 +95,7 @@ public final class TypefaceCard {
         canvas.setFont(name);
         canvas.setColor(selected ? palette.onInverted() : palette.textMuted());
         canvas.drawString(typeface.displayName(), centred(canvas, name, typeface.displayName(), width), NAME_BASELINE);
+        KeyboardControl.paintFocus(canvas, surface, palette);
         canvas.dispose();
     }
 

@@ -39,6 +39,7 @@ public final class ToggleSwitch {
     public ToggleSwitch() {
         surface.setOpaque(false);
         surface.setPreferredSize(new Dimension(WIDTH, HEIGHT));
+        KeyboardControl.pressable(surface, () -> toggled.run());
         surface.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -76,6 +77,8 @@ public final class ToggleSwitch {
         canvas.setColor(on ? palette.surface() : palette.textMuted());
         double left = on ? WIDTH - KNOB - INSET : INSET;
         canvas.fill(new Ellipse2D.Double(left, (HEIGHT - KNOB) / 2.0, KNOB, KNOB));
+        KeyboardControl.paintFocus(
+                canvas, surface, palette, new RoundRectangle2D.Double(0, 0, WIDTH, HEIGHT, HEIGHT, HEIGHT));
         canvas.dispose();
     }
 }

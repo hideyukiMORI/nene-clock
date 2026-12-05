@@ -9,17 +9,23 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.Frame;
+import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.util.Locale;
 import java.util.Objects;
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.KeyStroke;
 import javax.swing.WindowConstants;
 import org.jspecify.annotations.Nullable;
 
@@ -55,6 +61,7 @@ public final class SettingsDialog {
     private final IconButton back = new IconButton(ChromeIcon.BACK);
     private final IconButton close = new IconButton(ChromeIcon.CLOSE);
 
+    private final WindowGrip grip;
     private final SettingsFormPanel form;
     private final TypefacePickerPanel typefaces;
     private final ColourPickerPanel colours;
@@ -67,6 +74,7 @@ public final class SettingsDialog {
     /** 3 つの画面を束ねて 1 つのモーダルにする。 */
     public SettingsDialog(Frame owner, SettingsPanels panels, ProductIdentity identity) {
         this.dialog = new JDialog(Objects.requireNonNull(owner, "owner"));
+        this.grip = new WindowGrip(dialog);
         this.identity = Objects.requireNonNull(identity, "identity");
         this.form = panels.form();
         this.typefaces = panels.typefaces();
@@ -258,6 +266,47 @@ public final class SettingsDialog {
     private void listen() {
         back.onPressed(() -> show(SettingsDestination.FORM));
         close.onPressed(this::hide);
+        closeOnEscape();
+        dragByTheHeader();
+    }
+
+    /** ESC で閉じる。どの部品にフォーカスがあっても効く。閉じる経路は {@link #hide} 1 本（SWG-007）。 */
+    private void closeOnEscape() {
+        String name = "neneclock:close";
+        dialog.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("ESCAPE"), name);
+        dialog.getRootPane().getActionMap().put(name, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                hide();
+            }
+        });
+    }
+
+    /**
+     * 見出しの帯を掴んで動かす。枠が無いので、OS のタイトルバーの代わりになる。
+     * 動かし方は時計の窓と同じ {@link WindowGrip}（ADR 0019）。
+     */
+    private void dragByTheHeader() {
+        MouseAdapter pointer = new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent event) {
+                grip.grab();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent event) {
+                grip.release();
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent event) {
+                grip.drag();
+            }
+        };
+        header.addMouseListener(pointer);
+        header.addMouseMotionListener(pointer);
+        title.addMouseListener(pointer);
+        title.addMouseMotionListener(pointer);
     }
 
     private void roundTheCorners() {

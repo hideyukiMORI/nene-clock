@@ -60,6 +60,7 @@ public final class IconButton {
     /** 押されたことの宛先を 1 度だけ結ぶ。 */
     public void onPressed(Runnable action) {
         Objects.requireNonNull(action, "action");
+        KeyboardControl.pressable(surface, () -> action.run());
         surface.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -87,6 +88,7 @@ public final class IconButton {
         }
         Color ink = hovered && icon == ChromeIcon.CLOSE ? palette.warning() : palette.textMuted();
         ChromeIconPainter.paint(canvas, icon, ink, new IconBox((HIT - ICON) / 2, (HIT - ICON) / 2, ICON));
+        KeyboardControl.paintFocus(canvas, surface, palette);
         canvas.dispose();
     }
 }

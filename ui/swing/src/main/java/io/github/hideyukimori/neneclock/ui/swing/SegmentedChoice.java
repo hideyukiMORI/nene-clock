@@ -9,10 +9,12 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.IntConsumer;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
+import javax.swing.KeyStroke;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -56,6 +58,19 @@ public final class SegmentedChoice {
                 chosen.accept(Math.min(segments - 1, event.getX() / segmentWidth()));
             }
         });
+        // ← → で隣へ、Space と Enter で次へ（端からは先頭へ戻る）。
+        Runnable next = () -> chosen.accept((selected + 1) % segments);
+        KeyboardControl.keys(
+                surface,
+                Map.of(
+                        KeyStroke.getKeyStroke("LEFT"),
+                        () -> chosen.accept(Math.max(0, selected - 1)),
+                        KeyStroke.getKeyStroke("RIGHT"),
+                        () -> chosen.accept(Math.min(segments - 1, selected + 1)),
+                        KeyStroke.getKeyStroke("SPACE"),
+                        next,
+                        KeyStroke.getKeyStroke("ENTER"),
+                        next));
     }
 
     /** 画面に載せるための Swing 部品。 */
@@ -112,6 +127,11 @@ public final class SegmentedChoice {
                     left + (width - metrics.stringWidth(text)) / 2,
                     (HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2);
         }
+        KeyboardControl.paintFocus(
+                canvas,
+                surface,
+                palette,
+                new RoundRectangle2D.Double(0, 0, surface.getWidth(), HEIGHT, OUTER_ARC, OUTER_ARC));
         canvas.dispose();
     }
 }

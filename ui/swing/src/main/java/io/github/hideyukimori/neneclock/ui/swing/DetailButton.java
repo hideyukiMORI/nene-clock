@@ -48,6 +48,7 @@ public final class DetailButton {
     public DetailButton() {
         surface.setOpaque(false);
         surface.setPreferredSize(new Dimension(WIDTH, HEIGHT));
+        KeyboardControl.pressable(surface, () -> pressed.run());
         surface.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -94,6 +95,7 @@ public final class DetailButton {
         right -= metrics.stringWidth(value) + GAP;
         right = paintSwatch(canvas, right, palette);
         paintSample(canvas, right, palette);
+        KeyboardControl.paintFocus(canvas, surface, palette);
         canvas.dispose();
     }
 
