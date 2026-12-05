@@ -215,7 +215,9 @@ abstract class PackageInstaller : DefaultTask() {
                 executable = "dpkg-deb"
                 args("-x", deb.path, opened.path)
             }
-            val entry = opened.walkTopDown().first { it.name.endsWith(".desktop") }
+            // 🔴 ファイルだけを選ぶ。同梱ランタイムには legal/java.desktop というフォルダがあり、
+            //    走査の順しだいでそちらを拾って落ちた（Issue #180）。
+            val entry = opened.walkTopDown().first { it.isFile && it.name.endsWith(".desktop") }
             val iconPath = entry.readLines().first { it.startsWith("Icon=") }.removePrefix("Icon=")
             val packaged = File(opened, iconPath.removePrefix("/"))
             val wanted = File(iconDirectory.get().asFile, "nene-clock-256.png")
