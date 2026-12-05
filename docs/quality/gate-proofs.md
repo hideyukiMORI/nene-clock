@@ -1,6 +1,6 @@
 # ゲート発火の証明
 
-> Status: 記録 / 最終実測 2026-12-05（第 35 節）
+> Status: 記録 / 最終実測 2026-12-05（第 36 節）
 > 根拠となる規則: QLT-007（カスタムゲートには negative proof が要る）
 
 **検査は「落ちること」を見るまで信用しない。** 各ゲートについて、最小の違反を仕込んだ状態で
@@ -1655,3 +1655,22 @@ system-time の forbidden-apis の上書きは、determinism だけを外すつ�
 
 **落ちた理由は process-control の署名そのものである**（別の理由で落ちたのではない）。
 
+## 36. 1.0.1 の Windows App Certification Kit（Issue #178・2026-12-05）
+
+提出する MSIX（実行 47507967314・SHA-256 `99395233…09fb5`）を、第 29 節と同じやり方で検査した。身元だけを検証用（`NeNeClock.LocalTest` / `CN=NeNe Clock MSIX Local Test`）に書き換え、`resources.pri` を作り直して包み直し、自己署名した。
+Store の身元のままにしなかったのは、検査した PC に Store 版の 1.0.0 が入っていて、同じ身元の写しが普段使いのものに触れうるからである。
+**中身の 169 ファイル（app-image 144 ＋ ロゴ 25）は、提出用とすべて同じ SHA-256 である**（包み直したあとに開いて突き合わせた。違いは署名が足す `AppxMetadata\CodeIntegrity.cat` だけ）。
+
+環境: Windows 11 Pro 10.0.26300、キット 10.0.26100.7705、`APP_TYPE: Centennial`。施主がスクリプトを実行し、UAC を 1 回通した。
+証明書はキットが動く間だけ「ローカル コンピューター」に信頼させ、終わりに消した。検証用のパッケージも消した（証明書・パッケージとも残り 0。後から別に数え直して 0）。
+
+| 結果 | 件数 |
+| --- | --- |
+| 総合（`OVERALL_RESULT`） | **PASS** |
+| PASS | 23 |
+| FAIL（任意の検査「ブロック済みの実行可能ファイル」・`OPTIONAL="TRUE"`） | 1 |
+
+- 第 29 節で WARNING だった高 DPI の検査（`DPIAwarenessValidation`・必須）は **PASS** になった。製品の側は DPI の扱いを変えていない。OS（10.0.26200 → 10.0.26300）が変わったことのほかに理由は**切り分けていない**
+- 任意の FAIL は第 29 節と同じ中身である（`jvm.dll`・`java.dll`・`NeNe Clock.exe` の `CreateProcess` 参照と、`font-catalog-1.0.1.jar` などの中の偶然の文字列）。任意の検査は Store の審査に使わない（第 29.2 節の文書）
+
+報告書（`wack-report.xml`）はリポジトリに入れていない。施主の PC の `%LOCALAPPDATA%\NeNeClockProbe\wack-1.0.1\` にある。
