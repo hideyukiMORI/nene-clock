@@ -42,8 +42,8 @@ break, do not run that check.** The mapping from "what changed" to "what to run"
 
 - Docs, comments, PR text only → run nothing, except `./gradlew validateConformance` when you touched
   rule IDs, waivers, or the module graph in prose.
-- Behaviour in a module → that module's `test`, plus its direct callers' `test`.
-- UI → that module's `test` **and** `./gradlew run` to look at it; record what you saw
+- Behaviour in a module → that module's `check` (not `test`: `test` skips the static checks on test sources), plus its direct callers' `check`.
+- UI → that module's `check` **and** `./gradlew run` to look at it; record what you saw
   (`check` says nothing about appearance).
 - Shared foundations (Gradle setup, `config/`, `build-logic` convention plugins, JDK, dependency
   locks) → the full `./gradlew check`. State the target and the reason in one line before running it.

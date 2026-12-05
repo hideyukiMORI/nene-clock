@@ -17,7 +17,7 @@ NeNe Clock は Java 21 / Swing で作る小さなデスクトップ時計であ�
 
 - 読んで分かる規模に保つ
 - 公開リポジトリの実務サンプルとして成立させる
-- WSLg を含む Linux 環境で動く
+- Windows と Linux（WSLg を含む）で動く
 
 外部の実行時依存を持たない（JDK のみ）。
 
@@ -34,8 +34,8 @@ UI の言語は日本語と英語の 2 つで、設定で選ぶ（FR-048 / ADR 0
 
 | 区分 | 環境 |
 | --- | --- |
-| 主 | Windows 11 ＋ WSL2（Ubuntu）＋ WSLg |
-| 副 | ネイティブ Linux デスクトップ、Windows の JVM |
+| 主 | Windows 11。配布は Microsoft Store 版・インストーラ（MSI）版・ポータブル zip 版（ADR 0013 / 0014 / 0020） |
+| 副 | Ubuntu（`.deb`・ADR 0015）。開発と目視は WSL2（Ubuntu）＋ WSLg |
 | 未検証 | macOS（動くと**書かない**。QLT-012） |
 
 実行時要件: Java 21 以上。ビルド: Gradle Wrapper 同梱。
