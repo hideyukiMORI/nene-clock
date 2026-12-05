@@ -225,12 +225,17 @@ Windows では `.\gradlew.bat` に同じ task 名を渡す。WSLg なら `DISPLA
 [ADR 0014](docs/adr/0014-a-portable-zip-sits-beside-the-msi.md)）。
 
 1. `jpackage` が **app-image** を作る。起動ファイル・jar・`jdeps` が必要と言ったモジュールだけに刻んだ実行環境。
-2. そのフォルダを zip にしたものが**ポータブル zip**。Release に付くのはこれ。
+2. そのフォルダを zip にしたものが**ポータブル zip**。
 3. Windows では同じ app-image から **MSI** も作る。
 4. Linux では同じ app-image から **`.deb`** を作る（[ADR 0015](docs/adr/0015-linux-is-distributed-as-a-deb.md)）。
 
+5. Windows では `packageMsix` が同じ app-image を Microsoft Store 用の **MSIX** に包む
+   （[ADR 0020](docs/adr/0020-the-store-is-a-fourth-channel-wrapped-from-the-same-app-image.md)）。
+
 `jpackage` は動いている OS 向けにしか作れないので、GitHub Actions の *Release* workflow が
-Windows ランナーと Ubuntu ランナーで同じ task を 1 回ずつ走らせ、`v*` タグのときに両方を 1 つの Release に集める。
+Windows ランナーと Ubuntu ランナーで同じ task を 1 回ずつ走らせる。起動は手動で、タグでは動かない。
+配布物は **1 回だけ**作り、その実行の MSIX を Store に出し、認定の後に同じ実行の MSI・zip・`.deb` をそのまま
+GitHub Release に付ける。タグはワークフローがその commit に打つ（[ADR 0022](docs/adr/0022-distributables-are-built-once-and-published-unchanged.md)）。
 macOS でも同じ task が app-image と zip を作る。
 
 アプリのアイコン（タスクバーの絵・PNG・`.ico`）は**アプリ自身がビルド時に描く**（`./gradlew writeAppIcons`）。
@@ -294,7 +299,9 @@ WSLg は `.desktop` からスタートメニューのショートカットを自
 
 ### ロードマップ
 
-済んでいるもの: 時計・設定の永続化・設定モーダル・同梱書体・色・日英切り替え・Windows のポータブル配布。
+1.0.0 を公開済み（2026-10-19）。Microsoft Store と、GitHub Releases の MSI・ポータブル zip・`.deb` で配っている。
+中身は時計・設定の永続化・設定モーダル・同梱書体・色・日英切り替え・余白。製品は時計と設定だけで、
+ストップウォッチやタイマーを作る予定は無い。
 
 ## ライセンス
 

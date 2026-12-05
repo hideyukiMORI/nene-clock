@@ -259,14 +259,20 @@ desktop with no `DISPLAY` setup; unit tests never need a display.
 
 1. `jpackage` builds an **app-image** — the launcher, your jars and a runtime trimmed to the modules
    `jdeps` says you need.
-2. That folder is zipped as the **portable zip**. This is what the Release carries.
+2. That folder is zipped as the **portable zip**.
 3. On Windows the same app-image is also wrapped into an **MSI**.
 4. On Linux the same app-image becomes the **`.deb`**
    ([ADR 0015](docs/adr/0015-linux-is-distributed-as-a-deb.md)).
 
-`jpackage` only builds for the OS it runs on, so the *Release* GitHub Actions workflow runs the task
-once on a Windows runner and once on an Ubuntu runner, then collects both into one Release when a
-`v*` tag is pushed. On macOS the same task still builds a runnable app-image and zip.
+5. On Windows `packageMsix` wraps the same app-image into the **MSIX** for the Microsoft Store
+   ([ADR 0020](docs/adr/0020-the-store-is-a-fourth-channel-wrapped-from-the-same-app-image.md)).
+
+`jpackage` only builds for the OS it runs on, so the *Release* GitHub Actions workflow runs the tasks
+once on a Windows runner and once on an Ubuntu runner. It is started by hand, never by a tag, and the
+distributables are built **once**: the MSIX from that run goes to the Store, and after certification the
+same run's MSI, zip and `.deb` are attached to the GitHub Release unchanged; the workflow tags that
+commit itself ([ADR 0022](docs/adr/0022-distributables-are-built-once-and-published-unchanged.md)).
+On macOS the same task still builds a runnable app-image and zip.
 
 The app icon — the taskbar glyph, the PNGs, the `.ico` — is **drawn by the app itself** at build time
 (`./gradlew writeAppIcons`). No image files for it live in the repository, so the picture can never go
@@ -330,8 +336,10 @@ The normative documents are written in Japanese; code, comments and this README 
 
 ### Roadmap
 
-Done: the clock, persisted settings, the settings modal, bundled typefaces, colours, Japanese/English,
-the Windows portable build.
+1.0.0 is out (2026-10-19) on the Microsoft Store and as the MSI, the portable zip and the `.deb` on
+GitHub Releases: the clock, persisted settings, the settings modal, bundled typefaces, colours,
+Japanese/English and padding. The product is the clock and its settings; there is no stopwatch or timer
+planned.
 
 ## License
 

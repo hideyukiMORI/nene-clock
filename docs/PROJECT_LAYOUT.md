@@ -37,8 +37,8 @@
     ArchUnit によるアーキテクチャ検査。テスト専用で production 依存を持たない
 ```
 
-空の「将来用モジュール」を作らない。上の名前は予約された行き先であり、
-最初の具体的な責務が発生したときにだけ作る。
+空の「将来用モジュール」を作らない。新しいモジュールは、最初の具体的な責務が発生したときにだけ、
+`config/architecture/module-graph.txt` とこの節に足して作る。
 
 ---
 
@@ -87,10 +87,11 @@
 
 意味の正本を持つ。
 
-- 表示に関わる値型（`FontFamily`・`FontSize`・`FontColor`・`SettingsSchemaVersion`）
-- 閉じた選択肢（`ClockFormat`・`SecondsVisibility`・`DateVisibility`・`WindowTopmost`）
-- 不変の設定値（`UserSettings`）
-- 拒否理由と結果型（`FontFamilyRejection` / `FontSizeRejection` / `FontColorRejection` と対応する `*Outcome`）
+- 表示に関わる値型（`FontSize`・`RgbColor`・`WindowPadding`・`SettingsSchemaVersion`）
+- 閉じた選択肢（`Typeface` / `InterfaceTypeface`（共通の `BundledTypeface`）・`TypefaceMood`・`ClockFormat`・
+  `SecondsVisibility`・`DateVisibility`・`WindowTopmost`・`Language`）
+- 不変の設定値（`UserSettings`）と製品の身元（`ProductIdentity`）
+- 拒否理由と結果型（`FontSizeRejection` / `RgbColorRejection` / `WindowPaddingRejection` と対応する `*Outcome`）
 
 不変条件を持つ値型は `record` ではなく `final class` にする。`record` の正準コンストラクタは
 公開度を下げられず、生成経路が 2 本になるため（JAV-007）。
@@ -102,7 +103,8 @@ UI 状態・シリアライズ注釈・永続化・現在時刻を持たない�
 
 振る舞いの調整を持つ。
 
-- ポート（`WallClockPort`・`SettingsStorePort`）
+- ポート（`WallClockPort`・`SettingsStorePort`・`TypefaceBinaryPort`）
+- 現在の設定の所有者と、UI から届く意図の受け口（`SettingsHandler`・`SettingsIntentSink`。ADR 0004）
 - 表示値の生成（`ClockFaceQuery` → `ClockFace` / `DateLine`）
 - 結果型（`SettingsLoadOutcome`・`SettingsSaveOutcome` とその失敗列挙）
 
@@ -133,7 +135,7 @@ Swing・`java.util.prefs`・ファイル・ネットワークを知らない。
 
 ### `:ui:swing`
 
-画面を組み立てて描く。`ClockPanel` / `MainFrame` / `ClockTicker`。
+画面を組み立てて描く。窓は `ClockWindow`、時計の面は `ClockPanel`、刻みは `ClockTicker`、設定は `SettingsDialog`。
 Swing 部品は**継承せず内包する**（構築中に自分のメソッドが呼ばれる形を作らないため）。
 UI 状態の反映は `render*` メソッドからのみ行う（SWG-003）。
 
