@@ -1,6 +1,6 @@
 # ゲート発火の証明
 
-> Status: 記録 / 最終実測 2026-09-22
+> Status: 記録 / 最終実測 2026-12-05（第 34 節）
 > 根拠となる規則: QLT-007（カスタムゲートには negative proof が要る）
 
 **検査は「落ちること」を見るまで信用しない。** 各ゲートについて、最小の違反を仕込んだ状態で
@@ -36,15 +36,18 @@ CI: ubuntu-24.04 / Temurin 21 / 同梱 Wrapper
 **復帰の確認**: 14 件すべてについて、仕込みを戻したあと `./gradlew check` が終了コード 0 で成功した。
 
 **除外側の確認**: 例外区画が 2 つある。どちらも「禁止が効いていること」と
-「唯一の窓口が通ること」の両方を見ている。
+「唯一の窓口が通ること」の両方を見ている。除外の実体は各モジュールの `build.gradle.kts` の
+`CheckForbiddenApis` の上書きで、規約プラグイン `neneclock.java-conventions` の既定
+（signaturesFiles = base / determinism / platform / process-control、bundled に `jdk-system-out` を含む）から外したものを書く。
 
-| 区画 | 適用しない署名 | 呼んでいる禁止 API | 結果 |
+| 区画 | 既定から外したもの | 呼んでいる禁止 API | 結果 |
 | --- | --- | --- | --- |
-| `:adapters:system-time` | `determinism.txt` | `LocalDateTime.now(Clock)` / `Clock.system(ZoneId)` / `ZoneId.systemDefault()` | `check` 成功 |
-| `:adapters:font-catalog` | `platform.txt` | `GraphicsEnvironment.getLocalGraphicsEnvironment()` | `check` 成功 |
-| `:app` | `process-control.txt` ＋ bundled `jdk-system-out` | `System.err.println` / `System.exit` | `check` 成功 |
+| `:adapters:system-time` | signaturesFiles から `determinism.txt` と `process-control.txt` を外す（残すのは base / platform） | `LocalDateTime.now(Clock)` / `Clock.system(ZoneId)` / `ZoneId.systemDefault()` | `check` 成功 |
+| `:app` | signaturesFiles から `process-control.txt` を外す（残すのは base / determinism / platform）。bundled から `jdk-system-out` を外す | `System.err.println` / `System.exit` | `check` 成功 |
 
-`:adapters:font-catalog` は `determinism.txt` を適用したままなので、書体は読めても時計は読めない。
+⚠️ `:adapters:system-time` が `process-control.txt` まで外しているのは、コメントの意図（determinism だけを外す）と食い違う（#166）。
+
+`:adapters:font-catalog` は例外区画ではない。`platform.txt` の免除は書体を同梱したときに畳んだ（第 9.1 節・ADR 0006）。
 
 ---
 
@@ -1054,7 +1057,7 @@ AM ↔ PM の切り替わりそのものは**この時間帯では観測でき�
 | 窓の見た目そのものの機械検査 | **不能**。目視と記録でしか担保できない。だから第 11 節と第 18 節を残す |
 | カラーピッカーのつまみの位置 | **確認済み（2026-09-04）。** 第 18 節に実測を記録した（FR-045 / #62） |
 | WSLg 上でのキーボード入力の自動化 | **不能**。X のフォーカスが Wayland 側にあり、合成キーが届かない（第 18.2 節） |
-| 拡大率の違う画面をまたぐドラッグ（ADR 0019 の実装） | 🔴 **未確認。** 実機の自動ドラッグ試験台が回るまで（第 24 節） |
+| 拡大率の違う画面をまたぐドラッグ（ADR 0019 の実装） | **確認済み（Windows 実機の合成ドラッグ）。** 第 25 節。境界をまたぐ瞬間の 1〜2 フレームの跳ねは残る（#101） |
 | SHA-256 dependency verification | **未導入**（QLT-011 の planned 部分） |
 | `planned` と書いた規則の強制 | 未実装であることを強制マトリクスに明記している。実装したときに状態を書き換える |
 
